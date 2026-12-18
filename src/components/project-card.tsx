@@ -196,12 +196,9 @@ export default function ProjectCard({
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-start justify-between">
-            <DialogTitle className="pr-8 text-2xl font-bold">
-              {project.title}
-            </DialogTitle>
-            {project.featured}
-          </div>
+          <DialogTitle className="pr-8 text-2xl font-bold">
+            {project.title}
+          </DialogTitle>
           <DialogDescription className="pt-2 text-base leading-relaxed">
             {project.year}
           </DialogDescription>

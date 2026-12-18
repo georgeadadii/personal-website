@@ -1,9 +1,11 @@
 import './globals.css'
+import type { Metadata } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
 import { generatePersonJsonLd } from '@/lib/seo'
+import { SITE } from '@/data/site'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const jetbrains = JetBrains_Mono({
@@ -11,9 +13,14 @@ const jetbrains = JetBrains_Mono({
   variable: '--font-jetbrains',
 })
 
-export const metadata = {
+const xHandle = `@${new URL(SITE.x).pathname.slice(1)}`
+
+export const metadata: Metadata = {
   metadataBase: new URL('https://www.georgeadadi.com'),
-  title: 'George Adadi — Software Engineer',
+  title: {
+    default: 'George Adadi — Software Engineer',
+    template: '%s — George Adadi',
+  },
   description:
     'Personal website of George Adadi, CS & Business @ TCD. Projects, experience, and contact.',
   openGraph: {
@@ -26,11 +33,10 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    creator: '@',
-    site: '@',
+    creator: xHandle,
+    site: xHandle,
     title: 'George Adadi',
   },
-  icons: { icon: '/favicon.ico' },
 }
 
 export default function RootLayout({
