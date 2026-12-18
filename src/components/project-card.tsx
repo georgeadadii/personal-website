@@ -23,12 +23,22 @@ import { Button } from '@/components/ui/button'
 import { ExternalLink } from 'lucide-react'
 import { FaGithub } from 'react-icons/fa'
 import { Project } from '@/lib/types'
+import { normalizeTech } from '@/lib/tech'
+import { cn } from '@/lib/utils'
 
 interface ProjectCardProps {
   project: Project
+  /** Skills currently filtered on; matching badges are highlighted. */
+  selectedTech?: Set<string>
+  /** Clicking a tech badge toggles it as a filter. */
+  onTechClick?: (tech: string) => void
 }
 
-export default function ProjectCard({ project }: ProjectCardProps) {
+export default function ProjectCard({
+  project,
+  selectedTech,
+  onTechClick,
+}: ProjectCardProps) {
   const linkLabel = project.repo ? 'Demo' : 'Live Site'
   const [isHovered, setIsHovered] = useState(false)
   const cardRef = useRef<HTMLDivElement | null>(null)
@@ -111,11 +121,45 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               )}
 
               <div className="flex flex-wrap gap-2">
-                {project.tech.map((tech) => (
-                  <Badge key={tech} variant="outline" className="text-xs">
-                    {tech}
-                  </Badge>
-                ))}
+                {project.tech.map((tech) => {
+                  const name = normalizeTech(tech)
+                  const active = selectedTech?.has(name) ?? false
+                  if (!onTechClick) {
+                    return (
+                      <Badge key={tech} variant="outline" className="text-xs">
+                        {tech}
+                      </Badge>
+                    )
+                  }
+                  return (
+                    <Badge
+                      key={tech}
+                      asChild
+                      variant={active ? 'default' : 'outline'}
+                      className={cn(
+                        'cursor-pointer text-xs',
+                        !active && 'hover:bg-accent'
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        title={
+                          active
+                            ? `Remove ${name} filter`
+                            : `Filter projects by ${name}`
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onTechClick(name)
+                        }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      >
+                        {tech}
+                      </button>
+                    </Badge>
+                  )
+                })}
               </div>
 
               {(project.repo || project.link) && (
